@@ -2650,35 +2650,38 @@ var CSS=`
 #c360-sug .none{padding:14px;color:#64748B;font-size:13px}
 #c360-sug mark{background:#FEF08A;color:inherit;border-radius:3px}
 #c360-ov{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);display:none}
-#c360-pg{position:absolute;top:0;right:0;bottom:0;width:min(980px,100vw);background:#EEF2F7;overflow:auto;box-shadow:-12px 0 40px rgba(0,0,0,.25);
+#c360-pg{position:absolute;top:0;right:0;bottom:0;width:calc(100vw - 230px);background:#EEF2F7;overflow:auto;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.25);
  font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1E1B4B}
-#c360-pg .hd{background:linear-gradient(135deg,#1E1B4B,#4F46E5);color:#fff;padding:20px 24px;position:sticky;top:0;z-index:2}
+#c360-pg .hd{background:linear-gradient(135deg,#1E1B4B,#4F46E5);color:#fff;padding:14px 24px;position:sticky;top:0;z-index:2;flex:none}
 #c360-pg .hd h2{margin:0;font-size:22px;font-weight:800}
 #c360-pg .hd .sub{color:#C7D2FE;font-size:13px;margin-top:4px}
-#c360-pg .hd .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+#c360-pg .hd .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
 #c360-pg .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none;border:0;cursor:pointer}
 #c360-pg .call{background:#fff;color:#1E1B4B}.wa{background:#16A34A;color:#fff}
-#c360-pg .x{position:absolute;right:18px;top:18px;background:rgba(255,255,255,.15);color:#fff}
-#c360-pg .bd{padding:18px 24px 40px}
-#c360-pg .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin-bottom:18px}
-#c360-pg .k{background:#fff;border-radius:14px;padding:12px 14px;border:1px solid #E2E8F0}
-#c360-pg .k b{display:block;font-size:22px;font-weight:800;margin-top:2px}
+#c360-pg .x{position:absolute;right:18px;top:14px;background:rgba(255,255,255,.15);color:#fff}
+#c360-pg .bd{padding:12px 24px 14px;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#c360-pg .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;flex:none}
+#c360-pg .k{background:#fff;border-radius:12px;padding:8px 12px;border:1px solid #E2E8F0}
+#c360-pg .k b{display:block;font-size:19px;font-weight:800;margin-top:1px}
 #c360-pg .k span{font-size:12px;color:#64748B;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
 #c360-pg .red b{color:#BE123C}.amb b{color:#B45309}.grn b{color:#047857}
-#c360-pg .card{background:#fff;border-radius:16px;border:1px solid #E2E8F0;padding:14px 16px;margin-bottom:16px}
-#c360-pg h3{margin:0 0 10px;font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+#c360-pg .card{background:#fff;border-radius:14px;border:1px solid #E2E8F0;padding:10px 14px;display:flex;flex-direction:column;min-height:120px;flex:1 1 0}
+#c360-pg .card .scroll,#c360-pg .card .empty{overflow:auto;flex:1;min-height:0}
+#c360-pg .card th{position:sticky;top:0;background:#fff;z-index:1}
+#c360-pg h3{margin:0 0 6px;flex:none;font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
 #c360-pg h3 small{font-weight:600;color:#64748B;font-size:12.5px}
 #c360-pg table{width:100%;border-collapse:collapse;font-size:13px}
 #c360-pg th{text-align:left;color:#64748B;font-weight:600;font-size:12px;padding:6px 8px;border-bottom:1px solid #E2E8F0;white-space:nowrap}
-#c360-pg td{padding:8px;border-bottom:1px solid #F1F5F9;vertical-align:top}
+#c360-pg td{padding:6px 8px;border-bottom:1px solid #F1F5F9;vertical-align:top}
 #c360-pg td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 #c360-pg .pl{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
 #c360-pg .p-open{background:#FFE4E6;color:#BE123C}.p-prog{background:#FEF3C7;color:#B45309}.p-hold{background:#EDE9FE;color:#6D28D9}.p-done{background:#D1FAE5;color:#047857}
 #c360-pg .mut{color:#64748B;font-size:12px}
 #c360-pg .empty{color:#64748B;font-size:13px;padding:4px 0}
 #c360-pg .scroll{overflow-x:auto}
-#c360-pg .now{border-left:4px solid #BE123C}
-#c360-pg th.srt{cursor:pointer;color:#4F46E5;user-select:none}#c360-pg th.srt:hover{text-decoration:underline}#c360-pg th.srt span{font-size:10px}
+#c360-pg .now{border-left:4px solid #BE123C;flex:0 1 auto;max-height:30%;overflow:auto;display:block}#c360-pg .now .scroll{overflow:visible}
+#c360-pg th.srt{cursor:pointer;color:#4F46E5;user-select:none}#c360-pg th.srt:hover{text-decoration:underline}#c360-pg th.srt span{font-size:10px}#c360-pg th.srt.off{color:#64748B}
+@media(max-width:900px),(max-height:620px){#c360-pg{width:100vw;display:block}#c360-pg .bd{display:block}#c360-pg .card{display:block;margin-bottom:12px}#c360-pg .card .scroll{max-height:none}#c360-pg .kp{margin-bottom:12px}}
 @media(max-width:700px){#c360-pg .hd{padding:16px}#c360-pg .bd{padding:14px}#c360-pg td,#c360-pg th{padding:6px 5px}}
 `;
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
@@ -2728,17 +2731,19 @@ function showSug(){
 sug.addEventListener('mousedown',function(e){var it=e.target.closest('.it');if(!it)return;e.preventDefault();open(res[+it.dataset.i].c.id);});
 
 /* ---------- customer page ---------- */
-var SORT={ins:1,hist:1,pay:1},curId=null;
-function sh(k,label){return '<th class="srt" data-sort="'+k+'" title="Click to change order">'+label+' <span>'+(SORT[k]>0?'▲':'▼')+'</span></th>';}
+var SORT={ins:1,hist:1,pay:1,job:1},HB='date',curId=null;
+function sh(k,label){var on=!((k==='hist'&&HB!=='date')||(k==='job'&&HB!=='job'));return '<th class="srt'+(on?'':' off')+'" data-sort="'+k+'" title="Click to sort">'+label+' <span>'+(on?(SORT[k]>0?'▲':'▼'):'↕')+'</span></th>';}
 function ord(k,a){return SORT[k]>0?a:a.slice().reverse();}
 function open(id,keep){curId=id;
   var d=D(),c=(d.clients||[]).find(function(x){return x.id===id;});if(!c)return;
+  var jnOf=function(t){var m=String(t.notes||'').match(/Job No (JN\d+)/i);return m?m[1].toUpperCase():'';};
   sug.style.display='none';if(inp)inp.blur();var sy=keep?pg.scrollTop:0;
   var ins=(d.instruments||[]).filter(function(i){return i.clientId===id;}),
       tks=(d.tickets||[]).filter(function(t){return t.clientId===id;}).sort(function(a,b){return new Date(a.openedDate||0)-new Date(b.openedDate||0);}),
       rcs=(d.receipts||[]).filter(function(r){return r.clientId===id||tks.some(function(t){return t.id===r.ticketId;});}),
       amc=(d.amc||[]).filter(function(a){return a.clientId===id;}),
       nums=window.__tkNums?window.__tkNums(d.tickets||[]):new Map(),
+      jno=function(t){return jnOf(t)||('#'+(nums.get(t.id)||''));},jkey=function(t){var j=jnOf(t);return j?parseInt(j.slice(2),10):1e6+(nums.get(t.id)||0);},
       eng=function(t){return window.__engName?window.__engName(t.engineerId):'';},
       iOf=function(iid){return ins.find(function(i){return i.id===iid;})||(d.instruments||[]).find(function(i){return i.id===iid;});},
       bal=function(r){return window.__rcBal?window.__rcBal(r):0;},paid=function(r){return window.__rcPaid?window.__rcPaid(r):0;},
@@ -2763,25 +2768,25 @@ function open(id,keep){curId=id;
   h+='<div class="card now"><h3>Present status <small>'+(open_.length||due.length?'needs attention':'all clear')+'</small></h3>';
   if(!open_.length&&!due.length)h+='<div class="empty">No open jobs and no payment due.</div>';
   if(open_.length){h+='<div class="scroll"><table><tr><th>Job</th><th>Problem · instrument</th><th>Engineer</th><th>Status</th><th class="n">Waiting</th></tr>'+
-    open_.map(function(t){var info=window.__tkInfo?window.__tkInfo(t):{};var w=days(t.openedDate);return '<tr><td>#'+(nums.get(t.id)||'')+'<div class="mut">'+dt(t.openedDate)+'</div></td><td><b>'+esc(t.issue)+'</b><div class="mut">'+esc(instLbl(iOf(t.instrumentId)))+'</div>'+(info.last?'<div class="mut">Latest: '+esc(info.last)+'</div>':'')+'</td><td>'+esc(eng(t))+'</td><td>'+pill(t.status)+'</td><td class="n" style="color:'+(w>=3?'#BE123C':w>=1?'#B45309':'#047857')+';font-weight:700">'+dtxt(w)+'</td></tr>';}).join('')+'</table></div>';}
+    open_.map(function(t){var info=window.__tkInfo?window.__tkInfo(t):{};var w=days(t.openedDate);return '<tr><td>'+jno(t)+'<div class="mut">'+dt(t.openedDate)+'</div></td><td><b>'+esc(t.issue)+'</b><div class="mut">'+esc(instLbl(iOf(t.instrumentId)))+'</div>'+(info.last?'<div class="mut">Latest: '+esc(info.last)+'</div>':'')+'</td><td>'+esc(eng(t))+'</td><td>'+pill(t.status)+'</td><td class="n" style="color:'+(w>=3?'#BE123C':w>=1?'#B45309':'#047857')+';font-weight:700">'+dtxt(w)+'</td></tr>';}).join('')+'</table></div>';}
   if(due.length){h+='<div class="scroll" style="margin-top:10px"><table><tr><th>Payment due for</th><th>Bill date</th><th>Due date</th><th class="n">Due</th></tr>'+
-    due.map(function(r){var t=tks.find(function(x){return x.id===r.ticketId;});return '<tr><td>'+esc(t?t.issue:(r.ticketIssue||r.serviceType||'AMC / other'))+(t?'<span class="mut"> · #'+(nums.get(t.id)||'')+'</span>':'')+'</td><td>'+dt(r.receiptDate)+'</td><td>'+(r.dueDate?dt(r.dueDate):'<span class="mut">not set</span>')+'</td><td class="n" style="color:#BE123C;font-weight:700">'+rs(bal(r))+'</td></tr>';}).join('')+'</table></div>';}
+    due.map(function(r){var t=tks.find(function(x){return x.id===r.ticketId;});return '<tr><td>'+esc(t?t.issue:(r.ticketIssue||r.serviceType||'AMC / other'))+(t?'<span class="mut"> · '+jno(t)+'</span>':'')+'</td><td>'+dt(r.receiptDate)+'</td><td>'+(r.dueDate?dt(r.dueDate):'<span class="mut">not set</span>')+'</td><td class="n" style="color:#BE123C;font-weight:700">'+rs(bal(r))+'</td></tr>';}).join('')+'</table></div>';}
   h+='</div>';
   /* instruments */
   h+='<div class="card"><h3>Instruments <small>'+ins.length+'</small></h3>'+(ins.length?'<div class="scroll"><table><tr><th>Instrument</th><th>Serial no</th><th>AMC</th><th class="n">Jobs</th>'+sh('ins','Complaint date')+'</tr>'+
     ord('ins',ins.slice().sort(function(x,y){var fx=tks.find(function(t){return t.instrumentId===x.id;}),fy=tks.find(function(t){return t.instrumentId===y.id;});return (fx?new Date(fx.openedDate):8.64e15)-(fy?new Date(fy.openedDate):8.64e15);})).map(function(i){var jt=tks.filter(function(t){return t.instrumentId===i.id;}),a=amc.find(function(x){return x.instrumentId===i.id;});
       return '<tr><td><b>'+esc(window.__instBase?window.__instBase(i):i.model)+'</b><div class="mut">'+esc(i.type||'')+'</div></td><td>'+esc(i.serialNo||'—')+'</td><td>'+(a?(new Date(a.endDate)>=now?'<span class="pl p-done">till '+dt(a.endDate)+'</span>':'<span class="mut">ended '+dt(a.endDate)+'</span>'):'<span class="mut">—</span>')+'</td><td class="n">'+jt.length+'</td><td style="white-space:nowrap">'+(jt.length?ord('ins',jt).map(function(t){return dt(t.openedDate);}).join('<br>'):'<span class="mut">—</span>')+'</td></tr>';}).join('')+'</table></div>':'<div class="empty">No instruments recorded.</div>')+'</div>';
   /* history */
-  h+='<div class="card"><h3>Service history <small>'+tks.length+' jobs · billed '+rs(billed)+'</small></h3>'+(tks.length?'<div class="scroll"><table><tr>'+sh('hist','Complaint date')+'<th>Job</th><th>Problem · instrument</th><th>Engineer</th><th>Status</th><th class="n">Bill</th></tr>'+
-    ord('hist',tks).map(function(t){var rr=rcs.filter(function(r){return r.ticketId===t.id;}),amt=rr.reduce(function(s,r){return s+(Number(r.amount)||0);},0),b=rr.reduce(function(s,r){return s+bal(r);},0);
-      return '<tr><td style="white-space:nowrap">'+dt(t.openedDate)+'</td><td>#'+(nums.get(t.id)||'')+'</td><td><b>'+esc(t.issue)+'</b><div class="mut">'+esc(instLbl(iOf(t.instrumentId)))+'</div>'+
+  h+='<div class="card"><h3>Service history <small>'+tks.length+' jobs · billed '+rs(billed)+'</small></h3>'+(tks.length?'<div class="scroll"><table><tr>'+sh('hist','Complaint date')+sh('job','Job')+'<th>Problem · instrument</th><th>Engineer</th><th>Status</th><th class="n">Bill</th></tr>'+
+    (HB==='job'?(function(){var a=tks.slice().sort(function(x,y){return jkey(x)-jkey(y);});return SORT.job>0?a:a.reverse();})():ord('hist',tks)).map(function(t){var rr=rcs.filter(function(r){return r.ticketId===t.id;}),amt=rr.reduce(function(s,r){return s+(Number(r.amount)||0);},0),b=rr.reduce(function(s,r){return s+bal(r);},0);
+      return '<tr><td style="white-space:nowrap">'+dt(t.openedDate)+'</td><td style="white-space:nowrap">'+jno(t)+'</td><td><b>'+esc(t.issue)+'</b><div class="mut">'+esc(instLbl(iOf(t.instrumentId)))+'</div>'+
        (t.status==='Resolved'&&t.resolvedDate?'<div class="mut">Done in '+dtxt(days(t.openedDate,t.resolvedDate))+' · '+dt(t.resolvedDate)+'</div>':'')+'</td><td>'+esc(eng(t))+'</td><td>'+pill(t.status)+'</td><td class="n">'+(rr.length?rs(amt)+(b>0?'<div style="color:#BE123C;font-size:12px;font-weight:700">'+rs(b)+' due</div>':'<div class="mut">paid</div>'):'<span class="mut">—</span>')+'</td></tr>';}).join('')+'</table></div>':'<div class="empty">No service jobs yet.</div>')+'</div>';
   /* payments: received (job) date, for, delivered date, mode, amount, payment date, status */
   var payDate=function(r){var lb=window.__rcLabel?window.__rcLabel(r):'';if(Array.isArray(r.payments)&&r.payments.length){var l=r.payments.slice().sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0);})[0];return {d:l.date,part:lb!=='Paid'};}return lb==='Paid'?{d:r.receiptDate}:{d:null};};
   var pays=rcs.slice().sort(function(a,b){var ta=tks.find(function(x){return x.id===a.ticketId;}),tb=tks.find(function(x){return x.id===b.ticketId;});return new Date((ta&&ta.openedDate)||a.receiptDate||0)-new Date((tb&&tb.openedDate)||b.receiptDate||0);});
   h+='<div class="card"><h3>Payment history <small>collected '+rs(coll)+(dueAmt?' · due '+rs(dueAmt):'')+'</small></h3>'+(pays.length?'<div class="scroll"><table><tr>'+sh('pay','Received date')+'<th>For</th><th>Delivered date</th><th>Mode</th><th class="n">Amount</th><th>Payment date</th><th>Status</th></tr>'+
     ord('pay',pays).map(function(r){var t=tks.find(function(x){return x.id===r.ticketId;}),lb=window.__rcLabel?window.__rcLabel(r):'',pd=payDate(r);
-      return '<tr><td style="white-space:nowrap">'+(t&&t.openedDate?dt(t.openedDate):'<span class="mut">—</span>')+'</td><td>'+esc(t?t.issue:(r.ticketIssue||r.serviceType||''))+(t?'<span class="mut"> · #'+(nums.get(t.id)||'')+'</span>':'')+'</td>'+
+      return '<tr><td style="white-space:nowrap">'+(t&&t.openedDate?dt(t.openedDate):'<span class="mut">—</span>')+'</td><td>'+esc(t?t.issue:(r.ticketIssue||r.serviceType||''))+(t?'<span class="mut"> · '+jno(t)+'</span>':'')+'</td>'+
        '<td style="white-space:nowrap">'+(r.deliveryDate?dt(r.deliveryDate):'<span class="mut">—</span>')+(r.deliveryMode?'<div class="mut">'+esc(r.deliveryMode)+'</div>':'')+'</td><td>'+esc(r.paymentMode||'')+'</td><td class="n">'+rs(r.amount)+(lb==='Part paid'?'<div style="color:#BE123C;font-size:12px;font-weight:700">'+rs(bal(r))+' due</div>':'')+'</td>'+
        '<td style="white-space:nowrap">'+(pd.d?dt(pd.d)+(pd.part?'<div class="mut">last part</div>':''):'<span class="mut">not paid</span>')+'</td><td><span class="pl '+(lb==='Paid'?'p-done':lb==='Part paid'?'p-prog':'p-open')+'">'+esc(lb)+'</span></td></tr>';}).join('')+'</table></div>':'<div class="empty">No payments recorded.</div>')+'</div>';
   h+='</div>';
@@ -2789,7 +2794,7 @@ function open(id,keep){curId=id;
   if(!keep)pg.querySelector('[data-x]').focus();
 }
 function close(){ov.style.display='none';document.body.style.overflow='';}
-ov.addEventListener('click',function(e){var so=e.target.closest('[data-sort]');if(so){SORT[so.dataset.sort]*=-1;open(curId,true);return;}if(e.target===ov||e.target.closest('[data-x]'))close();});
+ov.addEventListener('click',function(e){var so=e.target.closest('[data-sort]');if(so){var k=so.dataset.sort;if(k==='job'||k==='hist'){var want=k==='job'?'job':'date';if(HB!==want){HB=want;}else SORT[k]*=-1;}else SORT[k]*=-1;open(curId,true);return;}if(e.target===ov||e.target.closest('[data-x]'))close();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(ov.style.display==='block')close();sug.style.display='none';}
   if(e.key==='/'&&inp&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'&&ov.style.display!=='block'){e.preventDefault();inp.focus();}});
 
