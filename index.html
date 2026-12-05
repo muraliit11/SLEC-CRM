@@ -2680,7 +2680,7 @@ var CSS=`
 #c360-pg .empty{color:#64748B;font-size:13px;padding:4px 0}
 #c360-pg .scroll{overflow-x:auto}
 #c360-pg .now{border-left:4px solid #BE123C;flex:0 1 auto;max-height:30%;overflow:auto;display:block}#c360-pg .now .scroll{overflow:visible}
-#c360-pg th.srt{cursor:pointer;color:#4F46E5;user-select:none}#c360-pg th.srt:hover{text-decoration:underline}#c360-pg th.srt span{font-size:10px}#c360-pg th.srt.off{color:#64748B}
+#c360-pg th.srt{cursor:pointer;color:#4F46E5;user-select:none}#c360-pg th.srt:hover{text-decoration:underline}#c360-pg th.srt span{font-size:10px}#c360-pg th.srt.off{color:#6366F1;opacity:.75}#c360-pg th.srt span{font-size:11px;letter-spacing:-2px;margin-left:3px}
 @media(max-width:900px),(max-height:620px){#c360-pg{width:100vw;display:block}#c360-pg .bd{display:block}#c360-pg .card{display:block;margin-bottom:12px}#c360-pg .card .scroll{max-height:none}#c360-pg .kp{margin-bottom:12px}}
 @media(max-width:700px){#c360-pg .hd{padding:16px}#c360-pg .bd{padding:14px}#c360-pg td,#c360-pg th{padding:6px 5px}}
 `;
@@ -2731,8 +2731,8 @@ function showSug(){
 sug.addEventListener('mousedown',function(e){var it=e.target.closest('.it');if(!it)return;e.preventDefault();open(res[+it.dataset.i].c.id);});
 
 /* ---------- customer page ---------- */
-var SORT={ins:1,hist:1,pay:1,job:1},HB='date',curId=null;
-function sh(k,label){var on=!((k==='hist'&&HB!=='date')||(k==='job'&&HB!=='job'));return '<th class="srt'+(on?'':' off')+'" data-sort="'+k+'" title="Click to sort">'+label+' <span>'+(on?(SORT[k]>0?'▲':'▼'):'↕')+'</span></th>';}
+var SORT={ins:1,hist:1,pay:1,job:1,pjob:1},HB='date',PB='date',curId=null;
+function sh(k,label){var on=!((k==='hist'&&HB!=='date')||(k==='job'&&HB!=='job')||(k==='pjob'&&PB!=='job'));return '<th class="srt'+(on?'':' off')+'" data-sort="'+k+'" title="Click to sort">'+label+' <span>'+(on?(SORT[k]>0?'▲':'▼'):'▲▼')+'</span></th>';}
 function ord(k,a){return SORT[k]>0?a:a.slice().reverse();}
 function open(id,keep){curId=id;
   var d=D(),c=(d.clients||[]).find(function(x){return x.id===id;});if(!c)return;
@@ -2767,15 +2767,15 @@ function open(id,keep){curId=id;
   /* present status */
   h+='<div class="card now"><h3>Present status <small>'+(open_.length||due.length?'needs attention':'all clear')+'</small></h3>';
   if(!open_.length&&!due.length)h+='<div class="empty">No open jobs and no payment due.</div>';
-  if(open_.length){h+='<div class="scroll"><table><tr><th>Job</th><th>Problem · instrument</th><th>Engineer</th><th>Status</th><th class="n">Waiting</th></tr>'+
-    open_.map(function(t){var info=window.__tkInfo?window.__tkInfo(t):{};var w=days(t.openedDate);return '<tr><td>'+jno(t)+'<div class="mut">'+dt(t.openedDate)+'</div></td><td><b>'+esc(t.issue)+'</b><div class="mut">'+esc(instLbl(iOf(t.instrumentId)))+'</div>'+(info.last?'<div class="mut">Latest: '+esc(info.last)+'</div>':'')+'</td><td>'+esc(eng(t))+'</td><td>'+pill(t.status)+'</td><td class="n" style="color:'+(w>=3?'#BE123C':w>=1?'#B45309':'#047857')+';font-weight:700">'+dtxt(w)+'</td></tr>';}).join('')+'</table></div>';}
+  if(open_.length){h+='<div class="scroll"><table><tr>'+sh('pjob','Job')+'<th>Problem · instrument</th><th>Engineer</th><th>Status</th><th class="n">Waiting</th></tr>'+
+    (PB==='job'?(function(){var a=open_.slice().sort(function(x,y){return jkey(x)-jkey(y);});return SORT.pjob>0?a:a.reverse();})():open_).map(function(t){var info=window.__tkInfo?window.__tkInfo(t):{};var w=days(t.openedDate);return '<tr><td>'+jno(t)+'<div class="mut">'+dt(t.openedDate)+'</div></td><td><b>'+esc(t.issue)+'</b><div class="mut">'+esc(instLbl(iOf(t.instrumentId)))+'</div>'+(info.last?'<div class="mut">Latest: '+esc(info.last)+'</div>':'')+'</td><td>'+esc(eng(t))+'</td><td>'+pill(t.status)+'</td><td class="n" style="color:'+(w>=3?'#BE123C':w>=1?'#B45309':'#047857')+';font-weight:700">'+dtxt(w)+'</td></tr>';}).join('')+'</table></div>';}
   if(due.length){h+='<div class="scroll" style="margin-top:10px"><table><tr><th>Payment due for</th><th>Bill date</th><th>Due date</th><th class="n">Due</th></tr>'+
     due.map(function(r){var t=tks.find(function(x){return x.id===r.ticketId;});return '<tr><td>'+esc(t?t.issue:(r.ticketIssue||r.serviceType||'AMC / other'))+(t?'<span class="mut"> · '+jno(t)+'</span>':'')+'</td><td>'+dt(r.receiptDate)+'</td><td>'+(r.dueDate?dt(r.dueDate):'<span class="mut">not set</span>')+'</td><td class="n" style="color:#BE123C;font-weight:700">'+rs(bal(r))+'</td></tr>';}).join('')+'</table></div>';}
   h+='</div>';
   /* instruments */
-  h+='<div class="card"><h3>Instruments <small>'+ins.length+'</small></h3>'+(ins.length?'<div class="scroll"><table><tr><th>Instrument</th><th>Serial no</th><th>AMC</th><th class="n">Jobs</th>'+sh('ins','Complaint date')+'</tr>'+
+  h+='<div class="card"><h3>Instruments <small>'+ins.length+'</small></h3>'+(ins.length?'<div class="scroll"><table><tr>'+sh('ins','Complaint date')+'<th>Instrument</th><th>Serial no</th><th>AMC</th><th class="n">Jobs</th></tr>'+
     ord('ins',ins.slice().sort(function(x,y){var fx=tks.find(function(t){return t.instrumentId===x.id;}),fy=tks.find(function(t){return t.instrumentId===y.id;});return (fx?new Date(fx.openedDate):8.64e15)-(fy?new Date(fy.openedDate):8.64e15);})).map(function(i){var jt=tks.filter(function(t){return t.instrumentId===i.id;}),a=amc.find(function(x){return x.instrumentId===i.id;});
-      return '<tr><td><b>'+esc(window.__instBase?window.__instBase(i):i.model)+'</b><div class="mut">'+esc(i.type||'')+'</div></td><td>'+esc(i.serialNo||'—')+'</td><td>'+(a?(new Date(a.endDate)>=now?'<span class="pl p-done">till '+dt(a.endDate)+'</span>':'<span class="mut">ended '+dt(a.endDate)+'</span>'):'<span class="mut">—</span>')+'</td><td class="n">'+jt.length+'</td><td style="white-space:nowrap">'+(jt.length?ord('ins',jt).map(function(t){return dt(t.openedDate);}).join('<br>'):'<span class="mut">—</span>')+'</td></tr>';}).join('')+'</table></div>':'<div class="empty">No instruments recorded.</div>')+'</div>';
+      return '<tr><td style="white-space:nowrap">'+(jt.length?ord('ins',jt).map(function(t){return dt(t.openedDate);}).join('<br>'):'<span class="mut">—</span>')+'</td><td><b>'+esc(window.__instBase?window.__instBase(i):i.model)+'</b><div class="mut">'+esc(i.type||'')+'</div></td><td>'+esc(i.serialNo||'—')+'</td><td>'+(a?(new Date(a.endDate)>=now?'<span class="pl p-done">till '+dt(a.endDate)+'</span>':'<span class="mut">ended '+dt(a.endDate)+'</span>'):'<span class="mut">—</span>')+'</td><td class="n">'+jt.length+'</td></tr>';}).join('')+'</table></div>':'<div class="empty">No instruments recorded.</div>')+'</div>';
   /* history */
   h+='<div class="card"><h3>Service history <small>'+tks.length+' jobs · billed '+rs(billed)+'</small></h3>'+(tks.length?'<div class="scroll"><table><tr>'+sh('hist','Complaint date')+sh('job','Job')+'<th>Problem · instrument</th><th>Engineer</th><th>Status</th><th class="n">Bill</th></tr>'+
     (HB==='job'?(function(){var a=tks.slice().sort(function(x,y){return jkey(x)-jkey(y);});return SORT.job>0?a:a.reverse();})():ord('hist',tks)).map(function(t){var rr=rcs.filter(function(r){return r.ticketId===t.id;}),amt=rr.reduce(function(s,r){return s+(Number(r.amount)||0);},0),b=rr.reduce(function(s,r){return s+bal(r);},0);
@@ -2794,7 +2794,7 @@ function open(id,keep){curId=id;
   if(!keep)pg.querySelector('[data-x]').focus();
 }
 function close(){ov.style.display='none';document.body.style.overflow='';}
-ov.addEventListener('click',function(e){var so=e.target.closest('[data-sort]');if(so){var k=so.dataset.sort;if(k==='job'||k==='hist'){var want=k==='job'?'job':'date';if(HB!==want){HB=want;}else SORT[k]*=-1;}else SORT[k]*=-1;open(curId,true);return;}if(e.target===ov||e.target.closest('[data-x]'))close();});
+ov.addEventListener('click',function(e){var so=e.target.closest('[data-sort]');if(so){var k=so.dataset.sort;if(k==='job'||k==='hist'){var want=k==='job'?'job':'date';if(HB!==want){HB=want;}else SORT[k]*=-1;}else if(k==='pjob'){if(PB!=='job')PB='job';else SORT[k]*=-1;}else SORT[k]*=-1;open(curId,true);return;}if(e.target===ov||e.target.closest('[data-x]'))close();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(ov.style.display==='block')close();sug.style.display='none';}
   if(e.key==='/'&&inp&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'&&ov.style.display!=='block'){e.preventDefault();inp.focus();}});
 
@@ -2808,6 +2808,7 @@ function mount(){
   var box=document.createElement('div');box.id='c360-box';
   box.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'+
     '<input type="search" placeholder="Customer, mobile, SN or JN no" aria-label="Find customer by name, mobile or serial number" autocomplete="off">';
+  if(b)box.style.margin='14px 0 6px';
   row.parentNode.insertBefore(box,row.nextSibling);
   inp=box.querySelector('input');
   inp.addEventListener('input',showSug);inp.addEventListener('focus',showSug);
