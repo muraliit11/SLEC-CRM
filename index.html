@@ -34,6 +34,36 @@
   fit();window.addEventListener("resize",fit);
 })();
 </script>
+<script>
+/* ===== WhatsApp opener =====
+   Computer: opens the chat straight in WhatsApp Web (no "Open app" page). Phone or tablet: opens the WhatsApp app.
+   Settings in the WhatsApp ticket box can switch a computer to the WhatsApp app. */
+(function () {
+  var ua = navigator.userAgent || "";
+  var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  window.__waIsMobile = mobile;
+  function useWeb() { if (mobile) return false; try { return localStorage.getItem("waVia") !== "app"; } catch (e) { return true; } }
+  function webUrl(d, enc) { return "https://web.whatsapp.com/send?phone=" + d + (enc ? "&text=" + enc : ""); }
+  window.__waGo = function (num, text) {
+    var d = String(num || "").replace(/\D/g, ""), enc = text ? encodeURIComponent(text) : "";
+    var w = window.open(useWeb() ? webUrl(d, enc) : "https://wa.me/" + d + (enc ? "?text=" + enc : ""), useWeb() ? "crmWhatsApp" : "_blank");
+    if (!w) { alert("The browser blocked the WhatsApp tab. Please allow pop-ups for this site and try again."); return false; }
+    try { w.focus(); } catch (e) {}
+    return true;
+  };
+  /* the other WhatsApp buttons in the CRM (payment reminders, client page) are plain links */
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="https://wa.me/"],a[data-wa]') : null;
+    if (!a) return;
+    var h = a.getAttribute("href"), o = /^https:\/\/wa\.me\//.test(h) ? h : a.getAttribute("data-wa");
+    var m = /^https:\/\/wa\.me\/(\d{10,15})(?:\?text=(.*))?$/.exec(o || "");
+    if (!m || m[1] === "919361740624") return;   /* public contact links stay as they are */
+    a.setAttribute("data-wa", o);
+    if (useWeb()) { a.setAttribute("href", webUrl(m[1], m[2] || "")); a.setAttribute("target", "crmWhatsApp"); a.removeAttribute("rel"); }
+    else a.setAttribute("href", o);
+  }, true);
+})();
+</script>
 <title>SLEC CRM</title><script>
 /* Placeholder mobile numbers (9999999999, 9999999992, 1234567890 ...) count as "no mobile" */
 window.__mobDummy=function(v){var p=String(v||"").replace(/\D/g,"").slice(-10);if(p.length<10)return false;var u={};for(var i=0;i<p.length;i++)u[p[i]]=1;return Object.keys(u).length<=2||/^(\d)\1{6}/.test(p)||["1234567890","0123456789","9876543210","1111122222"].indexOf(p)>=0};
@@ -77,7 +107,7 @@ window.__delGuard=function(kind,item,doDel,asked){
       var who=(window.__crmUser&&window.__crmUser.name)||em;
       var no=item&&item.num?" #"+item.num:"";
       var txt="Please delete "+(LBL[kind]||kind)+no+(nm?": "+nm:"")+"\nRequested by: "+who+"\nReason: ";
-      window.open("https://wa.me/"+window.__OWNER_WA+"?text="+encodeURIComponent(txt),"_blank","noopener");
+      window.__waGo(window.__OWNER_WA,txt);
     }
     return;
   }
@@ -2250,8 +2280,7 @@ lucide-react/dist/esm/lucide-react.mjs:
   function waOpen(num10, text) {
     var n = norm10(num10);
     if (!n) { alert("Please enter a valid 10-digit mobile number."); return false; }
-    window.open("https://wa.me/91" + n + "?text=" + encodeURIComponent(text), "_blank");
-    return true;
+    return window.__waGo("91" + n, text);
   }
 
   function confirmMsg(c, t) {
@@ -2264,7 +2293,7 @@ lucide-react/dist/esm/lucide-react.mjs:
   /* latest customer-relevant line of the notes, without numbering / internal WhatsApp log lines */
   function cleanNote(t) {
     var ls = String(t.notes || "").split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) {
-      return x && !/WhatsApp (update|ref)\b/i.test(x);
+      return x && !/WhatsApp (update|ref|message)\b|\bReply\/Note: /i.test(x);
     });
     if (!ls.length) return "";
     return ls[ls.length - 1].replace(/^\s*\d{1,3}\s*[>.)\-:]\s*/, "").trim();
@@ -2292,6 +2321,11 @@ lucide-react/dist/esm/lucide-react.mjs:
     ".waBtn{border:0;border-radius:3px;padding:9px 14px;font:600 13px 'IBM Plex Sans',sans-serif;cursor:pointer;background:" + C.ink + ";color:#fff}.waBtn.g{background:" + C.wa + "}.waBtn.o{background:transparent;color:" + C.ink + ";border:1px solid " + C.line + "}" +
     ".waRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.waNote{font-size:12.5px;margin-top:6px;color:" + C.mute + "}.waOk{color:#047857}.waBad{color:" + C.red + "}" +
     ".waCard{background:" + C.card + ";border:1px solid " + C.line + ";border-radius:3px;padding:8px 10px;margin-top:8px;font-size:13px}" +
+    ".waPick b{font-size:14px;color:#1E1B4B}#waBox .waPick{display:flex;align-items:flex-start;gap:9px;background:#fff;border:1px solid #E2E8F0;border-radius:4px;padding:8px 10px;margin:0 0 6px;text-transform:none;letter-spacing:0;font-size:12.5px;cursor:pointer}#waBox .waPick input{width:auto;margin:3px 0 0;flex:none}#waBox .waPick:has(input:checked){border-color:#1DA851;background:#F0FDF4}" +
+    "#waBox .waTick{display:flex;align-items:flex-start;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:#1E1B4B}#waBox .waTick input{width:auto;margin:2px 0 0;flex:none}" +
+    ".waPrev{white-space:pre-wrap;overflow-wrap:anywhere;background:#E7F8E9;border-radius:6px;padding:10px 12px;max-height:220px;overflow:auto;font-size:13.5px}" +
+    ".waStoryH{margin:6px 0 3px;font-weight:600}#waStory{max-height:130px;overflow:auto;border-top:1px solid #CBD5E1}#waStory div{padding:4px 0;border-bottom:1px solid #E2E8F0;overflow-wrap:anywhere}" +
+    "#waBox #waBtns{position:sticky;bottom:-24px;background:#F4F6FB;margin-top:8px;padding:10px 0;border-top:1px solid #E2E8F0}" +
     "#waX{cursor:pointer;font-size:20px;color:" + C.mute + ";line-height:1}";
   document.head.appendChild(css);
 
@@ -2440,32 +2474,46 @@ lucide-react/dist/esm/lucide-react.mjs:
     box.querySelector("#waClose").onclick = close;
   }
 
-  /* ---------- Send update ---------- */
-  function renderUpd(preId) {
+  /* ---------- Send update ----------
+     One question, one button. Every message and reply is added to the ticket notes in date order. */
+  var LOGMAX = 1000;
+  function oneLine(s) { var x = String(s || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).join(" / "); return x.length > LOGMAX ? x.slice(0, LOGMAX) + "…" : x; }
+  function custMsg(c, t, text) { return "Dear " + greetName(c) + ",\n\nRegarding your service request " + ref(t) + " (" + t.issue + "):\n" + text + "\n\n– " + sig(); }
+  /* all tickets are kept in one Firebase record, which may not grow beyond 1 MB */
+  function storePct(extra) { var n = 0; try { n = new Blob([JSON.stringify(data().tickets || [])]).size; } catch (e) {} return Math.round((n + (extra || 0)) / 1048576 * 1000) / 10; }
+  function renderUpd(preId, doneMsg) {
     if (!preId) { var cx = ctxTicket(); if (cx) preId = cx.id; }
     var ts = (data().tickets || []).slice().sort(function (a, b) {
       var ra = a.status === "Resolved" ? 1 : 0, rb = b.status === "Resolved" ? 1 : 0;
       return ra - rb || String(b.openedDate || "").localeCompare(String(a.openedDate || ""));
     });
     var LBL = { "Open": "Open", "In Progress": "In progress", "On Hold": "On hold", "Resolved": "Completed" };
+    var mode = "msg", st = "", asking = false;
     function optLabel(t) { var c = clientById(t.clientId); return ref(t) + " · " + (c ? c.name : "?") + " · " + t.issue + " · " + (LBL[t.status] || t.status || "Open"); }
-    function lastNote(t) { var ls = String(t.notes || "").split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); return ls.length ? ls[ls.length - 1] : ""; }
+    function story(t) { return String(t.notes || "").split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
+    function choice(v, a, b) { return '<label class="waPick"><input type="radio" name="waMode" value="' + v + '"' + (v === mode ? " checked" : "") + "><span><b>" + a + "</b><br>" + b + "</span></label>"; }
     box.innerHTML = header("upd") +
+      (doneMsg ? '<div class="waCard waOk" id="waDone">✓ ' + esc(doneMsg) + "</div>" : "") +
       (ts.length ? "" : '<div class="waCard">No tickets yet.</div>') +
       '<label>Find ticket</label><input id="waQ" placeholder="Type ticket no. (e.g. 13), client name or mobile">' +
       '<label>Ticket</label><select id="waT"></select>' +
       '<div id="waInfo" class="waNote" style="background:#F1F5F9;border-radius:3px;padding:8px 10px;margin-top:8px"></div>' +
-      '<label>New status</label><div id="waSP" style="display:flex;flex-wrap:wrap;gap:6px"></div>' +
-      '<select id="waS" style="display:none"><option>Open</option><option>In Progress</option><option>On Hold</option><option>Resolved</option></select>' +
-      '<label>Extra note (optional — also added to ticket notes)</label><input id="waN" placeholder="e.g. Battery replaced, under observation 12 hrs">' +
+      '<label>What do you want to do?</label><div id="waPicks">' +
+      choice("msg", "Send a message", "Status stays the same") +
+      choice("status", "Change status and tell the customer", "For example: On hold or Completed") +
+      choice("reply", "Save customer’s reply or a work note", "Only saved in the ticket, nothing is sent") + "</div>" +
+      '<div id="waSW"><label>New status</label><div id="waSP" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>' +
+      '<label for="waN" id="waNL"></label><textarea id="waN" style="min-height:130px"></textarea>' +
+      '<div id="waSend"><label class="waTick" id="waLW"><input type="checkbox" id="waL"><span></span></label>' +
       '<label>Send to</label><input id="waTo" inputmode="tel"><div id="waAlt" class="waNote"></div>' +
-      '<label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:#1E1B4B;margin-top:12px"><input type="checkbox" id="waL" checked style="width:auto;margin:0"> Include latest note as “Present status” in the message</label>' +
-      '<label>Message (you can edit)</label><textarea id="waTxt" style="min-height:170px"></textarea>' +
-      '<div class="waRow"><button class="waBtn g" id="waGo">Update ticket &amp; send</button><button class="waBtn o" id="waOnly">Send only</button><button class="waBtn o" id="waClose">Close</button></div>' +
-      '<div id="waRes" class="waNote">“Update ticket &amp; send” also changes the status in the CRM.</div>';
+      '<label>The customer will receive</label><div id="waTxt" class="waPrev"></div></div>' +
+      '<div id="waAsk" class="waCard" role="alert" style="display:none;border-color:#F59E0B;background:#FFFBEB"><b>Is the repair finished?</b><br>The customer will be told that it is resolved.' +
+      '<div class="waRow"><button type="button" class="waBtn g" id="waYes">Yes, mark Completed &amp; send</button><button type="button" class="waBtn o" id="waNo">Not yet</button></div></div>' +
+      '<div class="waRow" id="waBtns"><button type="button" class="waBtn g" id="waGo"></button><button type="button" class="waBtn o" id="waClose">Close</button></div>' +
+      '<div id="waRes" class="waNote" role="status"></div>';
     wireHeader();
-    var q = box.querySelector("#waQ"), tSel = box.querySelector("#waT"), sSel = box.querySelector("#waS"), sp = box.querySelector("#waSP"),
-      note = box.querySelector("#waN"), to = box.querySelector("#waTo"), alt = box.querySelector("#waAlt"), txt = box.querySelector("#waTxt"), info = box.querySelector("#waInfo");
+    var $ = function (id) { return box.querySelector("#" + id); };
+    var q = $("waQ"), tSel = $("waT"), sp = $("waSP"), note = $("waN"), to = $("waTo"), alt = $("waAlt"), go = $("waGo"), res = $("waRes");
     function fillOptions(keep) {
       var w = q.value.trim().toLowerCase(), wd = w.replace(/\D/g, "");
       var list = ts.filter(function (t) {
@@ -2479,55 +2527,83 @@ lucide-react/dist/esm/lucide-react.mjs:
       if (keep && list.some(function (t) { return t.id === keep; })) tSel.value = keep;
     }
     function cur() { return ts.find(function (t) { return t.id === tSel.value; }); }
-    function pills() {
-      var t = cur();
-      sp.innerHTML = ["Open", "In Progress", "On Hold", "Resolved"].map(function (k) {
-        var on = sSel.value === k, now = t && (t.status || "Open") === k;
-        return '<button type="button" class="waBtn ' + (on ? "" : "o") + '" data-s="' + k + '" style="padding:7px 12px">' + LBL[k] + (now ? " (now)" : "") + "</button>";
-      }).join("");
-      sp.querySelectorAll("button").forEach(function (b) { b.onclick = function () { sSel.value = b.getAttribute("data-s"); pills(); fill(false); }; });
+    function message(t) {
+      var c = clientById(t.clientId), x = note.value.trim();
+      return mode === "status" ? updateMsg(c, t, st, x, $("waL").checked ? cleanNote(t) : "") : custMsg(c, t, x || "…");
     }
-    function fill(resetStatus) {
-      var t = cur();
-      if (!t) { info.textContent = ""; txt.value = ""; to.value = ""; alt.textContent = ""; sp.innerHTML = ""; return; }
-      var c = clientById(t.clientId), ph = c ? phonesOf(c) : [];
-      if (resetStatus) {
-        sSel.value = t.status === "Open" ? "In Progress" : t.status === "In Progress" ? "Resolved" : t.status === "On Hold" ? "In Progress" : "Resolved";
-        to.value = ph[0] || norm10(t.waPhone) || "";   /* client's primary mobile first */
-        var others = ph.slice(1).concat(t.waPhone && ph.indexOf(norm10(t.waPhone)) < 0 ? [norm10(t.waPhone)] : []).filter(Boolean);
-        alt.innerHTML = others.length ? "Other numbers: " + others.map(function (n) { return '<a href="#" data-n="' + n + '" style="color:inherit;font-weight:600">' + n + "</a>"; }).join(" · ") : "";
-        alt.querySelectorAll("a").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); to.value = a.getAttribute("data-n"); }; });
-        pills();
+    function onTicket() {
+      var t = cur(); st = ""; asking = false; $("waL").checked = false;
+      if (!t) { $("waInfo").textContent = ""; to.value = ""; alt.textContent = ""; draw(); return; }
+      var c = clientById(t.clientId), ph = c ? phonesOf(c) : [], i = instById(t.instrumentId), ls = story(t);
+      to.value = ph[0] || norm10(t.waPhone) || "";   /* client's primary mobile first */
+      var others = ph.slice(1).concat(t.waPhone && ph.indexOf(norm10(t.waPhone)) < 0 ? [norm10(t.waPhone)] : []).filter(Boolean);
+      alt.innerHTML = others.length ? "Other numbers: " + others.map(function (n) { return '<a href="#" data-n="' + n + '" style="color:inherit;font-weight:600">' + n + "</a>"; }).join(" · ") : "";
+      alt.querySelectorAll("a").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); to.value = a.getAttribute("data-n"); }; });
+      $("waInfo").innerHTML = "<b>" + esc(c ? c.name : "?") + "</b>" + (i ? " · " + esc(instLabel(i)) : "") + " · now <b>" + esc(LBL[t.status] || t.status || "Open") + "</b>" +
+        (ls.length ? '<div class="waStoryH">Story so far (' + ls.length + ", latest at the bottom)</div>" + '<div id="waStory" tabindex="0">' + ls.map(function (l) { return "<div>" + esc(l) + "</div>"; }).join("") + "</div>" : "");
+      var sy = $("waStory"); if (sy) sy.scrollTop = sy.scrollHeight;
+      draw();
+    }
+    function draw() {
+      var t = cur(), isS = mode === "status", isR = mode === "reply";
+      $("waSW").style.display = isS ? "" : "none";
+      $("waSend").style.display = isR ? "none" : "";
+      $("waNL").textContent = isR ? "Customer’s reply or work note" : isS ? "Extra line for the customer (optional)" : "Your message";
+      note.placeholder = isR ? "e.g. Customer sent photo: both magnets are on the slide" : isS ? "e.g. Lid latch motor replaced" : "Type only your message. The greeting, ticket number and sign-off are added for you.";
+      note.style.minHeight = isS ? "64px" : "130px";
+      if (isS && t) {
+        sp.innerHTML = ["Open", "In Progress", "On Hold", "Resolved"].map(function (k) {
+          var now = (t.status || "Open") === k;
+          return '<button type="button" aria-pressed="' + (st === k) + '" class="waBtn ' + (st === k ? "" : "o") + '" data-s="' + k + '"' + (now ? ' disabled style="padding:7px 12px;opacity:.5;cursor:default"' : ' style="padding:7px 12px"') + ">" + LBL[k] + (now ? " (now)" : "") + "</button>";
+        }).join("");
+        sp.querySelectorAll("button").forEach(function (b) { b.onclick = function () { st = b.getAttribute("data-s"); asking = false; draw(); }; });
       }
-      var ln = lastNote(t), i = instById(t.instrumentId);
-      info.innerHTML = "<b>" + esc(c ? c.name : "?") + "</b>" + (i ? " · " + esc(instLabel(i)) : "") + " · now <b>" + esc(LBL[t.status] || t.status || "Open") + "</b>" +
-        (ln ? '<br><span style="color:#475569">Latest note:</span> ' + esc(ln) : "");
-      txt.value = updateMsg(c, t, sSel.value, note.value.trim(), box.querySelector("#waL").checked ? cleanNote(t) : "");
+      var cn = t && isS ? cleanNote(t) : "";
+      $("waLW").style.display = cn ? "flex" : "none";
+      $("waLW").lastChild.textContent = "Also tell the customer the last work note: “" + (cn.length > 90 ? cn.slice(0, 90) + "…" : cn) + "”";
+      $("waTxt").textContent = !t ? "" : isS && !st ? "Choose the new status first." : message(t);
+      var ready = !!t && (isS ? !!st : !!note.value.trim());
+      go.disabled = !ready; go.style.opacity = ready ? "1" : ".45"; go.style.cursor = ready ? "pointer" : "default";
+      go.textContent = isR ? "Save in ticket" : isS ? (st ? "Mark " + LBL[st] + " & send WhatsApp" : "Choose the new status") : "Send WhatsApp";
+      $("waAsk").style.display = asking ? "" : "none"; $("waBtns").style.display = asking ? "none" : "";
+      res.textContent = isR ? "" : isS ? "Changes the status in the CRM, and saves the message in the ticket." : "The message is also saved in the ticket. The status does not change.";
     }
-    box.querySelector("#waL").onchange = function () { fill(false); };
-    fillOptions(preId);
-    if (!preId && ts.length) { var first = ts[0]; tSel.value = first.id; }
-    q.oninput = function () { var k = tSel.value; fillOptions(k); fill(true); };
-    tSel.onchange = function () { fill(true); };
-    note.oninput = function () { fill(false); };
-    fill(true);
-    if (preId) setTimeout(function () { note.focus(); }, 50); else setTimeout(function () { q.focus(); }, 50);
-    box.querySelector("#waClose").onclick = close;
-    box.querySelector("#waOnly").onclick = function () { waOpen(to.value, txt.value); };
-    box.querySelector("#waGo").onclick = function () {
+    function doIt() {
       var t = cur(); if (!t) return;
-      var st = sSel.value, n = note.value.trim();
-      if (!waOpen(to.value, txt.value)) return;
+      var x = note.value.trim(), m = mode, s = st, line, done;
+      if (m === "reply") { line = "Reply/Note: " + oneLine(x); done = "Saved in ticket " + ref(t) + "."; }
+      else if (m === "msg") { line = "WhatsApp message: " + oneLine(x); done = "WhatsApp opened. Press Send there. Message saved in ticket " + ref(t) + "."; }
+      else {
+        var l = $("waL").checked ? cleanNote(t) : "";
+        line = "WhatsApp update: " + (LBL[s] || s) + (x || l ? " — " + oneLine([l, x].filter(Boolean).join("\n")) : "");
+        done = ref(t) + " is now " + (LBL[s] || s) + ". WhatsApp opened. Press Send there.";
+      }
+      if (storePct(line.length * 3 + 60) >= 99) { alert("The ticket storage is full, so this cannot be saved. Nothing was sent. Please inform Murali."); return; }
+      if (m !== "reply" && !waOpen(to.value, message(t))) return;
       window.__crmUpdate("tickets", function (arr) {
         return (arr || []).map(function (k) {
           if (k.id !== t.id) return k;
-          var u = window.__tkStatus(k, st, nowLocal());
-          u.notes = (k.notes ? k.notes + "\n" : "") + niceNow() + " WhatsApp update: " + (LBL[st] || st) + (n ? " — " + n : "");
+          var u = m === "status" ? window.__tkStatus(k, s, nowLocal()) : Object.assign({}, k);
+          u.notes = (k.notes ? k.notes + "\n" : "") + niceNow() + " " + line;
           return u;
         });
       });
-      box.querySelector("#waRes").innerHTML = '<span class="waOk">✓ ' + esc(ref(t)) + " set to " + esc(LBL[st] || st) + " and WhatsApp opened.</span>";
-    };
+      go.disabled = true;
+      setTimeout(function () { if (ov.style.display !== "none" && box.contains(go)) renderUpd(t.id, done); }, 350);
+    }
+    box.querySelectorAll('input[name="waMode"]').forEach(function (r) { r.onchange = function () { mode = r.value; asking = false; draw(); }; });
+    $("waL").onchange = draw;
+    note.oninput = draw;
+    fillOptions(preId);
+    q.oninput = function () { var k = tSel.value; fillOptions(k); if (tSel.value !== k) onTicket(); };
+    tSel.onchange = onTicket;
+    onTicket();
+    ov.scrollTop = 0;
+    if (!doneMsg) setTimeout(function () { (preId ? note : q).focus({ preventScroll: true }); }, 50);
+    $("waClose").onclick = close;
+    $("waYes").onclick = doIt;
+    $("waNo").onclick = function () { asking = false; st = ""; draw(); };
+    go.onclick = function () { if (mode === "status" && st === "Resolved") { asking = true; draw(); $("waAsk").scrollIntoView({ block: "nearest" }); return; } doIt(); };
   }
 
   /* ---------- Settings ---------- */
@@ -2535,9 +2611,13 @@ lucide-react/dist/esm/lucide-react.mjs:
     box.innerHTML = header("set") +
       '<label>Sign-off at the end of every message</label><input id="waSig" value="' + esc(sig()) + '">' +
       '<div class="waNote">Example: “SLEC Service Team, 044-4215 8477”. Saved on this device.</div>' +
+      (window.__waIsMobile ? "" : '<label>On this computer, open WhatsApp in</label><select id="waVia"><option value="web">WhatsApp Web (browser)</option><option value="app">WhatsApp app</option></select>') +
+      '<div class="waNote">Ticket storage used: <b>' + storePct() + '%</b>' + (storePct() >= 80 ? ' <span class="waBad">Getting full. Please inform Murali.</span>' : "") + "</div>" +
       '<div class="waRow"><button class="waBtn" id="waSave">Save</button></div><div id="waSv" class="waNote"></div>';
     wireHeader();
+    var via = box.querySelector("#waVia"); if (via) via.value = lsGet("waVia", "web");
     box.querySelector("#waSave").onclick = function () {
+      if (via) lsSet("waVia", via.value);
       lsSet("waSignature", box.querySelector("#waSig").value.trim() || "Service Team");
       box.querySelector("#waSv").innerHTML = '<span class="waOk">✓ Saved.</span>';
     };
